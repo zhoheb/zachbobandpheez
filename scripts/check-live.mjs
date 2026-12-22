@@ -35,6 +35,20 @@ for (const table of ['profiles', 'photos', 'notes', 'songs', 'games', 'game_hand
   )
 }
 
+for (const action of ['search_songs', 'create_connect_four']) {
+  const response = await get(`/rest/v1/rpc/${action}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: action === 'search_songs' ? '{"term":"test"}' : '{}',
+  })
+  const { code } = await response.json()
+  report(
+    code === '42501',
+    `Signed-out visitors are refused by ${action}`,
+    code === 'PGRST202' ? 'This does not exist yet. Run the games_and_song_search SQL file.' : `Unexpected answer: ${response.status} ${code ?? ''}`,
+  )
+}
+
 const files = await get('/storage/v1/object/list/photos', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },

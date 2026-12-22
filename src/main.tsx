@@ -8,6 +8,9 @@ import './styles.css'
 import { App } from './App'
 import { AuthProvider } from './auth'
 
+// Fetch the handwriting font up front, so notes that arrive later appear in it at once.
+void document.fonts.load("1em 'Gochi Hand'")
+
 // Addresses look like /#/notes because GitHub Pages cannot serve /notes on refresh.
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

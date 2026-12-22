@@ -2,6 +2,9 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { CoupleProvider, useAuth } from './auth'
 import { Layout } from './components/Layout'
 import { Notice } from './components/Notice'
+import { forgetPhotoLinks } from './lib/photos'
+import { LiveProvider } from './live'
+import { ConnectFour } from './pages/ConnectFour'
 import { Games } from './pages/Games'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
@@ -46,16 +49,19 @@ export function App() {
     case 'ready':
       return (
         <CoupleProvider value={auth.couple}>
-          <Routes>
-            <Route element={<Layout onSignOut={signOut} />}>
-              <Route index element={<Home />} />
-              <Route path="photos" element={<Photos />} />
-              <Route path="notes" element={<Notes />} />
-              <Route path="song" element={<Song />} />
-              <Route path="games" element={<Games />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Route>
-          </Routes>
+          <LiveProvider>
+            <Routes>
+              <Route element={<Layout onSignOut={signOut} />}>
+                <Route index element={<Home />} />
+                <Route path="photos" element={<Photos />} />
+                <Route path="notes" element={<Notes />} />
+                <Route path="song" element={<Song />} />
+                <Route path="games" element={<Games />} />
+                <Route path="games/connect-four" element={<ConnectFour />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Route>
+            </Routes>
+          </LiveProvider>
         </CoupleProvider>
       )
   }
@@ -63,5 +69,6 @@ export function App() {
 
 /** Signs out this device only, and works even with no connection. */
 function signOut() {
+  forgetPhotoLinks()
   void supabase.auth.signOut({ scope: 'local' })
 }

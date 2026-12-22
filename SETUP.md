@@ -19,7 +19,9 @@ Supabase and GitHub docs in December 2026 and may move a little.
 2. Paste in all of `supabase/migrations/20261222000000_foundation.sql`.
 3. Press **Run**. You should see "Success. No rows returned".
 
-Run it once only. If it fails, nothing is kept, so you can fix the problem and run it again.
+4. Do the same with `supabase/migrations/20261222120000_games_and_song_search.sql`.
+
+Run each file once only, in that order. If one fails, nothing from it is kept, so you can fix the problem and run it again.
 
 Song of the day changes over at midnight in `America/New_York`. To use another time zone,
 change that name in the `song_day` function before you run the file.
