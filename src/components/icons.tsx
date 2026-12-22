@@ -31,3 +31,5 @@ export const GamesIcon = icon(
     <circle cx="15.5" cy="14.8" r="1.6" />
   </>,
 )
+export const JournalIcon = icon(<path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500V20" />)
+export const DatesIcon = icon(<path d="M12 20S4 15.200 4 9.500A4.300 4.300 0 0 1 12 7.300 4.300 4.300 0 0 1 20 9.500C20 15.200 12 20 12 20z" />)

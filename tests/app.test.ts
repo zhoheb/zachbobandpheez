@@ -57,7 +57,7 @@ test.each([
   const { page, errors } = await open({ width, height })
   expect(await fits(page)).toBe(true)
   await signIn(page, zach.email)
-  for (const tab of ['Home', 'Photos', 'Notes', 'Song', 'Games']) {
+  for (const tab of ['Home', 'Journal', 'Photos', 'Notes', 'Song', 'Dates', 'Games']) {
     await goTo(page, tab)
     await page.getByRole('heading', { level: 1 }).waitFor()
     await page.evaluate(() => document.fonts.ready)

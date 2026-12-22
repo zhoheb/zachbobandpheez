@@ -5,9 +5,11 @@ import { Notice } from './components/Notice'
 import { forgetPhotoLinks } from './lib/photos'
 import { LiveProvider } from './live'
 import { ConnectFour } from './pages/ConnectFour'
+import { Dates } from './pages/Dates'
 import { Games } from './pages/Games'
 import { GinRummy } from './pages/GinRummy'
 import { Home } from './pages/Home'
+import { Journal } from './pages/Journal'
 import { Login } from './pages/Login'
 import { Mastermind } from './pages/Mastermind'
 import { MonopolyDeal } from './pages/MonopolyDeal'
@@ -56,6 +58,8 @@ export function App() {
             <Routes>
               <Route element={<Layout onSignOut={signOut} />}>
                 <Route index element={<Home />} />
+                <Route path="journal" element={<Journal />} />
+                <Route path="dates" element={<Dates />} />
                 <Route path="photos" element={<Photos />} />
                 <Route path="notes" element={<Notes />} />
                 <Route path="song" element={<Song />} />

@@ -26,6 +26,32 @@ export type Song = Track & {
   created_at: string
 }
 
+export type JournalPrompt = {
+  /** A calendar date. There is one prompt for each. */
+  day: string
+  author_id: string
+  prompt: string
+  /** Who has answered, even when you can't read their answer yet. */
+  written: string[]
+}
+export type JournalEntry = { id: string; day: string; author_id: string; body: string }
+
+export type DateIdea = {
+  id: string
+  author_id: string
+  title: string
+  details: string | null
+  place: 'together' | 'apart'
+  done_on: string | null
+}
+
+export type LoveScore = {
+  person_id: string
+  kind: 'taps' | 'visits' | 'journal' | 'notes' | 'photos' | 'songs' | 'dates' | 'games'
+  points: number
+  this_week: number
+}
+
 export type GameType = 'connect_four' | 'gin_rummy' | 'monopoly_deal' | 'mastermind'
 
 export type Game<State = Record<string, unknown>> = {

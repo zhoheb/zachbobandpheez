@@ -41,6 +41,8 @@ export async function reset() {
   }
   await must(admin.from('games').delete().not('id', 'is', null))
   for (const t of ['photos', 'notes', 'songs']) await must(admin.from(t).delete().not('id', 'is', null))
+  await must(admin.from('date_ideas').delete().not('id', 'is', null))
+  await must(admin.from('journal_prompts').delete().not('day', 'is', null))
   await must(admin.from('profiles').delete().not('id', 'is', null))
 }
 

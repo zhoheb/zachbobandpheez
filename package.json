@@ -11,10 +11,10 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test:security": "vitest run tests/security.test.ts",
+    "test:security": "vitest run tests/security.test.ts tests/journal.test.ts",
     "test:games": "vitest run tests/games.test.ts tests/more-games.test.ts",
     "test:app": "vitest run tests/app.test.ts",
-    "test:couple": "vitest run tests/couple.test.ts tests/table-games.test.ts",
+    "test:couple": "vitest run tests/couple.test.ts tests/table-games.test.ts tests/journal-app.test.ts",
     "check:live": "node --env-file=.env.local scripts/check-live.mjs"
   },
   "dependencies": {

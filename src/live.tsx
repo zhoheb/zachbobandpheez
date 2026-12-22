@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { useCouple } from './auth'
 import { supabase } from './supabase'
 
-const TABLES = ['photos', 'notes', 'songs', 'games'] as const
+export const TABLES = ['photos', 'notes', 'songs', 'games', 'journal_prompts', 'date_ideas', 'love_days'] as const
 type Table = (typeof TABLES)[number]
 
 type Live = { versions: Record<Table, number>; partnerHere: boolean }
@@ -11,7 +11,7 @@ const LiveContext = createContext<Live | null>(null)
 /** Keeps one live connection open for the whole site. */
 export function LiveProvider({ children }: { children: ReactNode }) {
   const { me, partner } = useCouple()
-  const [versions, setVersions] = useState({ photos: 0, notes: 0, songs: 0, games: 0 })
+  const [versions, setVersions] = useState(() => Object.fromEntries(TABLES.map((t) => [t, 0])) as Record<Table, number>)
   const [here, setHere] = useState<string[]>([])
 
   useEffect(() => {
@@ -38,9 +38,15 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         else setHere([])
       })
 
+    // A day you come by is worth a point. The database counts each day once.
+    const visit = () => void supabase.rpc('record_visit').then()
+    visit()
+
     // Phones cut the connection when the screen locks. Catch up on return.
     const catchUp = () => {
-      if (document.visibilityState === 'visible') bump(...TABLES)
+      if (document.visibilityState !== 'visible') return
+      visit()
+      bump(...TABLES)
     }
     document.addEventListener('visibilitychange', catchUp)
     window.addEventListener('online', catchUp)
@@ -70,17 +76,18 @@ function useLive() {
 export const usePartnerHere = () => useLive().partnerHere
 
 /**
- * Loads something from a table, and loads it again whenever the table changes
+ * Loads something from one or more tables, and loads it again whenever they change
  * for either of you. The last good answer stays on screen in the meantime.
  */
 export function useTable<T>(
-  table: Table,
+  table: Table | readonly Table[],
   load: () => Promise<T>,
   key: unknown = null,
   /** Lets an answer that arrives late be ignored when a newer one is already on screen. */
   isOlder?: (next: T, current: T) => boolean,
 ) {
-  const version = useLive().versions[table]
+  const { versions } = useLive()
+  const version = [table].flat().reduce((sum, t) => sum + versions[t], 0)
   const [data, setData] = useState<T>()
   const [failed, setFailed] = useState(false)
   const latest = useRef(0)

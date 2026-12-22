@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom'
 import { useCouple } from '../auth'
+import { LoveCounter } from '../components/LoveCounter'
 import { RecordSleeve } from '../components/RecordSleeve'
 import { when } from '../lib/format'
 import { GAMES, useOpenGames, useSummarize } from '../lib/games'
+import { useJournalToday } from '../lib/journal'
 import { photoLinks, thumbPath } from '../lib/photos'
 import type { Note, Photo, Song } from '../lib/types'
 import { usePartnerHere, useTable } from '../live'
@@ -28,6 +30,17 @@ export function Home() {
     const path = thumbPath(latest.storage_path)
     return { ...latest, url: (await photoLinks([path]))[path] }
   })
+  const journal = useJournalToday()
+  const ideas = useTable('date_ideas', async () => {
+    const { data, count } = await supabase
+      .from('date_ideas')
+      .select('title', { count: 'exact' })
+      .is('done_on', null)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .throwOnError()
+    return { newest: data[0]?.title as string | undefined, count: count ?? 0 }
+  })
   const summarize = useSummarize()
   const games = useOpenGames().data?.map((game) => ({ game, ...summarize(game) }))
   // A game waiting on the reader comes before one waiting on the other person.
@@ -42,6 +55,7 @@ export function Home() {
     <>
       <h1 className="greeting">Hi, {me.display_name}</h1>
       {partnerHere && <p className="here">{partner!.display_name} is here right now</p>}
+      <LoveCounter />
       <div className="home">
         <Link to="/song" className="song-card">
           <RecordSleeve artworkUrl={song?.artwork_url} />
@@ -63,6 +77,11 @@ export function Home() {
               <p>{songs.data ? 'Nobody has picked one yet' : '\u00a0'}</p>
             </>
           )}
+        </Link>
+        <Link to="/journal" className="journal-card">
+          <h2>Journal</h2>
+          {journal?.prompt && <p className="journal-question">{journal.prompt.prompt}</p>}
+          <p>{journal ? journalStatus(journal, partner?.display_name ?? '') : '\u00a0'}</p>
         </Link>
         <Link to="/notes" className="paper">
           <h2>Latest note</h2>
@@ -93,6 +112,19 @@ export function Home() {
             <p>{photo.data === null ? 'No photos yet' : '\u00a0'}</p>
           )}
         </Link>
+        <Link to="/dates" className="dates-card">
+          <h2>Date ideas</h2>
+          {ideas.data?.newest && <p className="journal-question">{ideas.data.newest}</p>}
+          <p>
+            {!ideas.data
+              ? '\u00a0'
+              : ideas.data.count === 0
+                ? 'Nothing planned yet. Add an idea.'
+                : ideas.data.count === 1
+                  ? '1 idea on the list'
+                  : `${ideas.data.count} ideas on the list`}
+          </p>
+        </Link>
         <Link to={next ? GAMES[next.game.type].path : '/games'} className="game-strip">
           <Discs />
           <div>
@@ -103,6 +135,12 @@ export function Home() {
       </div>
     </>
   )
+}
+
+function journalStatus(today: NonNullable<ReturnType<typeof useJournalToday>>, them: string) {
+  if (!today.prompt) return today.yourTurn ? 'You’re writing today’s prompt' : `Waiting for ${them}’s prompt`
+  if (!today.written) return today.partnerWritten ? `${them} has written. Your turn to answer.` : 'Nobody has answered yet'
+  return today.partnerWritten ? `Read what ${them} wrote` : `You’ve answered. Waiting for ${them}.`
 }
 
 function Discs() {

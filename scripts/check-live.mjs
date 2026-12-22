@@ -24,14 +24,14 @@ report(auth.disable_signup === true, 'New sign-ups are off', 'Turn off "Allow ne
 report(auth.external?.email === true, 'Email sign-in is on', 'Turn the Email provider back on, or neither of you can sign in.')
 report(!auth.external?.anonymous_users, 'Anonymous sign-ins are off', 'Turn off "Allow anonymous sign-ins".')
 
-for (const table of ['profiles', 'photos', 'notes', 'songs', 'games', 'game_hands', 'game_secrets']) {
+for (const table of ['profiles', 'photos', 'notes', 'songs', 'games', 'game_hands', 'game_secrets', 'journal_prompts', 'journal_entries', 'date_ideas', 'love_days']) {
   const response = await get(`/rest/v1/${table}?select=*&limit=1`)
   const { code } = await response.json()
   // 42501 is "permission denied". Any other answer means the setup SQL did not run as written.
   report(
     code === '42501',
     `Signed-out visitors are refused by ${table}`,
-    code === 'PGRST205' ? 'This table does not exist. Run the setup SQL.' : `Unexpected answer: ${response.status} ${code ?? 'data was returned'}`,
+    code === 'PGRST205' ? 'This table does not exist. Run the newest SQL file in supabase/migrations.' : `Unexpected answer: ${response.status} ${code ?? 'data was returned'}`,
   )
 }
 
@@ -40,6 +40,9 @@ const actions = {
   create_connect_four: {},
   start_game: { game_type: 'gin_rummy' },
   game_stats: {},
+  record_visit: {},
+  love_you_more: {},
+  love_score: {},
 }
 for (const [action, args] of Object.entries(actions)) {
   const response = await get(`/rest/v1/rpc/${action}`, {

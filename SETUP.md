@@ -20,12 +20,13 @@ Supabase and GitHub docs in December 2026 and may move a little.
 3. Press **Run**. You should see "Success. No rows returned".
 
 4. Do the same with `supabase/migrations/20261222120000_games_and_song_search.sql`,
-   then `supabase/migrations/20261222210000_more_games.sql`.
+   then `supabase/migrations/20261222210000_more_games.sql`,
+   then `supabase/migrations/20261222230000_journal_dates_love.sql`.
 
 Run each file once only, in that order. If one fails, nothing from it is kept, so you can fix the problem and run it again.
 
-Song of the day changes over at midnight in `America/New_York`. To use another time zone,
-change that name in the `song_day` function before you run the file.
+Song of the day and the journal change over at midnight in `America/New_York`. To use another time zone,
+change that name in the `song_day` function (first file) and the `love_score` function (last file) before you run them.
 
 ### Create the two accounts
 

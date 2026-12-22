@@ -228,7 +228,7 @@ test('leaving is noticed, and nothing broke along the way', async () => {
   await goTo(a, 'Home')
   await seen(a, 'Sam is here right now')
   for (const page of [a, b]) {
-    for (const tab of ['Home', 'Photos', 'Notes', 'Song', 'Games']) {
+    for (const tab of ['Home', 'Journal', 'Photos', 'Notes', 'Song', 'Dates', 'Games']) {
       await goTo(page, tab)
       await page.waitForTimeout(150)
       expect(await fits(page), tab).toBe(true)
