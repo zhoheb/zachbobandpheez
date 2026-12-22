@@ -1,0 +1,12 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+test-shots
+# Personal photos belong in the private Supabase bucket, never in Git.
+*.jpg
+*.jpeg
+*.heic
