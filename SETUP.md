@@ -19,7 +19,8 @@ Supabase and GitHub docs in December 2026 and may move a little.
 2. Paste in all of `supabase/migrations/20261222000000_foundation.sql`.
 3. Press **Run**. You should see "Success. No rows returned".
 
-4. Do the same with `supabase/migrations/20261222120000_games_and_song_search.sql`.
+4. Do the same with `supabase/migrations/20261222120000_games_and_song_search.sql`,
+   then `supabase/migrations/20261222210000_more_games.sql`.
 
 Run each file once only, in that order. If one fails, nothing from it is kept, so you can fix the problem and run it again.
 

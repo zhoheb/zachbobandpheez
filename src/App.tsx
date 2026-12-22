@@ -6,8 +6,11 @@ import { forgetPhotoLinks } from './lib/photos'
 import { LiveProvider } from './live'
 import { ConnectFour } from './pages/ConnectFour'
 import { Games } from './pages/Games'
+import { GinRummy } from './pages/GinRummy'
 import { Home } from './pages/Home'
 import { Login } from './pages/Login'
+import { Mastermind } from './pages/Mastermind'
+import { MonopolyDeal } from './pages/MonopolyDeal'
 import { Notes } from './pages/Notes'
 import { Photos } from './pages/Photos'
 import { Song } from './pages/Song'
@@ -58,6 +61,9 @@ export function App() {
                 <Route path="song" element={<Song />} />
                 <Route path="games" element={<Games />} />
                 <Route path="games/connect-four" element={<ConnectFour />} />
+                <Route path="games/gin-rummy" element={<GinRummy />} />
+                <Route path="games/monopoly-deal" element={<MonopolyDeal />} />
+                <Route path="games/mastermind" element={<Mastermind />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>
             </Routes>

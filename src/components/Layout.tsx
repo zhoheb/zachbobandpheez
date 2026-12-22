@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { SITE_NAME } from '../config'
-import { useConnectFour, useGameSummary } from '../lib/games'
+import { useOpenGames, useSummarize } from '../lib/games'
 import { GamesIcon, HomeIcon, NotesIcon, PhotosIcon, SongIcon } from './icons'
 
 const tabs = [
@@ -14,7 +14,8 @@ const tabs = [
 
 export function Layout({ onSignOut }: { onSignOut: () => void }) {
   const { pathname } = useLocation()
-  const { yourMove } = useGameSummary(useConnectFour().data)
+  const summarize = useSummarize()
+  const yourMove = useOpenGames().data?.some((game) => summarize(game).yourMove)
   useEffect(() => {
     // Braces matter: newer browsers return a promise here, which React would reject.
     window.scrollTo(0, 0)

@@ -208,7 +208,7 @@ test('connect four plays live, survives a refresh, and rematches', async () => {
   await seen(b, 'Zach’s turn')
   await column(a, 1).click()
   await seen(b, 'Your turn')
-  await b.getByRole('button', { name: 'Give up' }).click()
+  await b.getByRole('button', { name: 'Give up this game' }).click()
   await b.getByRole('button', { name: 'Give Zach the win' }).click()
   await seen(a, 'Sam gave up. You win!')
   await goTo(a, 'Games')

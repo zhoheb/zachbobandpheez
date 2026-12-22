@@ -22,10 +22,13 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     for (const table of TABLES) {
       changes.on('postgres_changes', { event: '*', schema: 'public', table }, () => bump(table))
     }
-    // Joining again after a dropped connection may mean missed messages, so check everything.
-    changes.subscribe((status) => {
-      if (status === 'SUBSCRIBED') bump(...TABLES)
-    })
+    // Changes only start arriving once the database feed is confirmed, a moment after
+    // joining. Check everything then, and again after any dropped connection.
+    changes
+      .on('system', {}, (message: { status?: string }) => {
+        if (message.status === 'ok') bump(...TABLES)
+      })
+      .subscribe()
 
     const presence = supabase.channel('couple', { config: { private: true, presence: { key: me.id } } })
     presence
@@ -41,7 +44,12 @@ export function LiveProvider({ children }: { children: ReactNode }) {
     }
     document.addEventListener('visibilitychange', catchUp)
     window.addEventListener('online', catchUp)
+    // Live messages aren't guaranteed to arrive, and a missed one would stall a game.
+    const checkGames = setInterval(() => {
+      if (document.visibilityState === 'visible') bump('games')
+    }, 20_000)
     return () => {
+      clearInterval(checkGames)
       document.removeEventListener('visibilitychange', catchUp)
       window.removeEventListener('online', catchUp)
       void supabase.removeChannel(changes)
@@ -65,25 +73,37 @@ export const usePartnerHere = () => useLive().partnerHere
  * Loads something from a table, and loads it again whenever the table changes
  * for either of you. The last good answer stays on screen in the meantime.
  */
-export function useTable<T>(table: Table, load: () => Promise<T>, key: unknown = null) {
+export function useTable<T>(
+  table: Table,
+  load: () => Promise<T>,
+  key: unknown = null,
+  /** Lets an answer that arrives late be ignored when a newer one is already on screen. */
+  isOlder?: (next: T, current: T) => boolean,
+) {
   const version = useLive().versions[table]
   const [data, setData] = useState<T>()
   const [failed, setFailed] = useState(false)
   const latest = useRef(0)
   const loader = useRef(load)
   loader.current = load
+  const older = useRef(isOlder)
+  older.current = isOlder
+
+  const show = useCallback((next: T) => {
+    setData((current) => (current !== undefined && older.current?.(next, current) ? current : next))
+  }, [])
 
   const reload = useCallback(async () => {
     const turn = ++latest.current
     try {
       const result = await loader.current()
       if (turn !== latest.current) return
-      setData(result)
+      show(result)
       setFailed(false)
     } catch {
       if (turn === latest.current) setFailed(true)
     }
-  }, [])
+  }, [show])
 
   useEffect(() => {
     void reload()
@@ -91,12 +111,6 @@ export function useTable<T>(table: Table, load: () => Promise<T>, key: unknown =
       latest.current++
     }
   }, [reload, version, key])
-
-  /** Shows an answer we already have, and ignores any older load still on its way. */
-  const show = useCallback((result: T) => {
-    latest.current++
-    setData(result)
-  }, [])
 
   return { data, failed: failed && data === undefined, reload, show }
 }

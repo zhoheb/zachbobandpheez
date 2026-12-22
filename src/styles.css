@@ -286,7 +286,6 @@ textarea { resize: vertical; }
   background: var(--peach); border-radius: 14px;
 }
 .game-tile .blank-board { width: 112px; height: 96px; border-radius: 8px; background-size: 16px 16px; background-image: radial-gradient(circle, var(--cream) 0 5.4px, transparent 6px); }
-.game-tile.soon { background: none; box-shadow: inset 0 0 0 2px var(--peach); }
 .card-fan { position: relative; height: 96px; }
 .card-fan i {
   position: absolute; left: 34px; top: 14px; width: 46px; height: 66px; border-radius: 6px; transform-origin: 50% 120%;
@@ -295,6 +294,24 @@ textarea { resize: vertical; }
 }
 .card-fan i:nth-child(1) { rotate: -20deg; }
 .card-fan i:nth-child(3) { rotate: 20deg; }
+.tile-status, .streak { font-weight: 700; }
+.card-fan.deeds i { background: linear-gradient(var(--deal-red) 0 32%, #fff 32%); }
+.card-fan.deeds i:nth-child(1) { background: linear-gradient(var(--deal-blue) 0 32%, #fff 32%); }
+.card-fan.deeds i:nth-child(3) { background: linear-gradient(var(--deal-green) 0 32%, #fff 32%); }
+.peg-picture { display: grid; grid-template-columns: repeat(4, 22px); gap: 8px; justify-content: center; }
+.peg-picture .peg { width: 22px; height: 22px; }
+.score { flex: none; min-width: 34px; font: 400 1.5rem/1 var(--display); text-align: center; }
+.game-actions:empty { display: none; }
+.stats { max-width: 30rem; margin-top: 2.25rem; }
+.stats table { width: 100%; margin: 0.6rem 0 0.4rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.stats th, .stats td { padding: 0.45rem 0.4rem; text-align: center; border-bottom: 2px solid var(--peach); }
+.stats th[scope='row'] { padding-left: 0; text-align: left; overflow-wrap: anywhere; }
+.stats thead th { font-size: 0.95rem; }
+.rules { max-width: 38rem; margin: 1.5rem 0 0.75rem; }
+.rules summary { min-height: 44px; display: list-item; align-content: center; font-weight: 700; cursor: pointer; }
+.rules p, .rules ul { margin: 0 0 0.75rem; }
+.rules ul { padding-left: 1.2rem; }
+.last-move { min-height: 1.5em; }
 .back { display: inline-flex; align-items: center; min-height: 44px; margin-top: -0.75rem; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .players { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; max-width: 30rem; margin-top: 1rem; }
 .player { display: flex; align-items: center; gap: 0.65rem; min-width: 0; padding: 0.6rem 0.75rem; border-radius: 10px; }
@@ -321,6 +338,108 @@ textarea { resize: vertical; }
 .board + .problem { margin-top: 0.75rem; }
 .board ~ .button-row { margin-top: 1.1rem; }
 
+/* Mastermind */
+.peg {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-size: 13px; line-height: 1;
+  color: var(--brown); background: var(--orange); box-shadow: inset 0 0 0 2px #3b211540;
+}
+.peg-1 { background: var(--brown); color: var(--peach); }
+.peg-2 { background: #f7c52b; }
+.peg-3 { background: #17706e; color: #fff; }
+.peg-4 { background: #a81c50; color: #fff; }
+.peg-5 { background: #fff; }
+.empty-peg { background: none; box-shadow: inset 0 0 0 2px var(--brown); }
+.pegs { display: inline-flex; gap: 6px; }
+.peg-picker { display: grid; gap: 1rem; justify-items: start; max-width: 30rem; padding: 1.1rem; background: var(--peach); border-radius: 14px; }
+.peg-picker button:not(.button) { padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; }
+.peg-picker button:disabled { cursor: default; }
+.peg-picker .peg { width: min(46px, 11.5vw); height: min(46px, 11.5vw); font-size: 20px; }
+.palette { display: flex; flex-wrap: wrap; gap: 8px; }
+.palette .peg { width: min(44px, 11vw); height: min(44px, 11vw); }
+.palette button:disabled { opacity: 0.45; }
+.guess-boards { display: grid; gap: 1.75rem; margin: 1.5rem 0; }
+.guess-boards h2 { margin-bottom: 0.6rem; }
+.reveal { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; margin-bottom: 0.75rem; }
+.guesses { display: grid; gap: 0.5rem; margin: 0; padding-left: 1.7rem; font-variant-numeric: tabular-nums; }
+.guesses li > span { vertical-align: middle; }
+.dots { display: inline-grid; grid-template-columns: repeat(2, 11px); gap: 4px; margin-left: 1rem; }
+.dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--peach); }
+.dots .exact { background: var(--brown); }
+.dots .near { background: none; box-shadow: inset 0 0 0 2.5px var(--brown); }
+
+/* Gin rummy */
+.card {
+  display: grid; align-content: start; justify-items: start; width: 50px; height: 72px; padding: 5px 6px; border-radius: 6px;
+  background: #fff; box-shadow: 0 0 0 1px #3b211533, 0 2px 5px -2px #3b211566; line-height: 1.05; font-size: 1.15rem;
+}
+.card.red { color: #b3221b; }
+.card span { font-size: 1.35rem; }
+.back-of-card { background: repeating-linear-gradient(45deg, var(--orange) 0 5px, #ffb170 5px 10px); border: 4px solid #fff; }
+.no-card { background: none; box-shadow: inset 0 0 0 2px var(--peach); }
+.gin-table { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; margin: 0.75rem 0 1.5rem; }
+.gin-table .pile { display: grid; justify-items: center; gap: 0.4rem; padding: 0.5rem; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; font-size: 0.95rem; }
+.gin-table .pile:enabled { background: var(--peach); cursor: pointer; }
+.gin-hand { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.1rem 0.9rem; margin: 0.75rem 0; }
+.meld { display: flex; margin: 0; padding: 7px; border-radius: 10px; background: var(--peach); }
+.meld.loose { background: none; padding-inline: 0; }
+.meld.loose .fan, .meld.loose:not(figure) { flex-wrap: wrap; row-gap: 0.6rem; }
+.meld figcaption { margin-top: 0.3rem; font-size: 0.95rem; }
+figure.meld { flex-direction: column; }
+.fan { display: flex; }
+.meld button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; border-radius: 6px; cursor: pointer; }
+.meld button:disabled { cursor: default; }
+.meld button, .fan .card { position: relative; margin-left: -14px; }
+/* Every card shifts left, so the first one in each row lines up when a hand wraps. */
+.meld:not(figure), .fan { padding-left: 21px; }
+.fan, .meld.loose { padding-left: 14px; }
+figure.meld.loose { padding-left: 0; }
+.meld button.picked { z-index: 1; }
+.meld button.new .card { background: var(--peach); box-shadow: 0 0 0 2px var(--burnt); }
+.meld button.picked { translate: 0 -10px; }
+.meld button.picked .card { box-shadow: 0 0 0 3px var(--brown); }
+.gin-hand ~ .button-row { margin-top: 0.75rem; }
+.hand-result h2 { margin-top: 1rem; }
+.hand-result + .button { margin-top: 0.5rem; }
+
+/* Monopoly Deal */
+:root {
+  --deal-brown: #7a4a2b; --deal-sky: #a9dcf2; --deal-pink: #ee8fc0; --deal-orange: #f79a3e; --deal-red: #c92a22;
+  --deal-yellow: #f8d63c; --deal-green: #22743c; --deal-blue: #1f3f94; --deal-rail: #2d2d2d; --deal-utility: #cfd8bd;
+}
+.deal-log { margin: 0 0 1.25rem; padding: 0; list-style: none; }
+.deal-log li:last-child { font-weight: 700; }
+.deal-table { margin-bottom: 1.5rem; }
+.deal-table header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 1rem; }
+.piles { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.2rem, 1fr)); gap: 0.6rem; margin: 0.6rem 0 0; padding: 0; list-style: none; }
+.pile-card { overflow: hidden; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px #3b211533; }
+.pile-card.full { box-shadow: 0 0 0 3px var(--brown); }
+.band { display: block; padding: 0.3rem 0.55rem; background: var(--band, var(--peach)); color: var(--band-text, var(--brown)); font-weight: 700; }
+.pile-notes { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.7rem; padding: 0.35rem 0.55rem; font-size: 0.95rem; }
+.pile-notes .text-button { font-size: 0.95rem; }
+.deal-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 0.6rem; margin: 0.6rem 0 1rem; }
+.deal-cards button { display: grid; align-content: start; gap: 0.25rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; border-radius: 8px; cursor: pointer; }
+.deal-cards button:disabled { cursor: default; }
+.deal-cards .picked .deal-card { box-shadow: 0 0 0 4px var(--brown); }
+.deal-cards small { font-size: 0.8125rem; }
+.deal-card {
+  position: relative; display: flex; flex-direction: column; min-height: 118px; overflow: hidden; border-radius: 8px;
+  background: #fff; box-shadow: 0 0 0 1px #3b211533, 0 2px 6px -2px #3b211566; line-height: 1.15;
+}
+.deal-card .band { padding: 0.35rem 0.45rem; font-size: 0.875rem; }
+.deal-card.rent .band, .deal-card.wild .band { padding-top: 1.5rem; background: linear-gradient(transparent 1.2rem, #fff 1.2rem), var(--band); color: var(--brown); }
+.deal-card.action .band { background: var(--brown); color: var(--cream); }
+.deal-card.money .band { background: #cfe3c4; }
+.deal-text { flex: 1; padding: 0.35rem 0.45rem; font-size: 0.875rem; }
+.deal-card.action .deal-text { font-weight: 700; font-size: 0.95rem; }
+.deal-text b { font: 400 1.7rem/1.3 var(--display); }
+.worth { padding: 0 0.45rem 0.35rem; font-size: 0.8125rem; font-weight: 700; }
+.pending { margin: 0 0 1.25rem; padding: 1.1rem; background: var(--peach); border-radius: 14px; }
+.sheet { display: grid; grid-template-columns: 96px 1fr; gap: 1rem; }
+.sheet-options { display: grid; gap: 0.6rem; margin-top: 1.1rem; }
+.sheet-options h3 { margin: 0.4rem 0 0; font-size: 1.0625rem; }
+.check { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; font-weight: 700; }
+.check input { width: 22px; height: 22px; accent-color: var(--burnt); }
+
 @media (hover: hover) {
   .board button:enabled:hover { background: #ffb17099; }
   .song-card:hover .vinyl { translate: 7% 0; }
@@ -341,6 +460,8 @@ textarea { resize: vertical; }
   .today .song-card { grid-row: auto; align-content: start; }
   .game-list { grid-template-columns: 1fr 1fr; }
   .badge { position: static; }
+  .guess-boards { grid-template-columns: 1fr 1fr; }
+  .deal-cards { grid-template-columns: repeat(auto-fill, 96px); }
   .photo-grid { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 2rem; }
   .polaroid { width: 15rem; }
   .game-strip { grid-column: 1 / -1; }

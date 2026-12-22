@@ -26,23 +26,104 @@ export type Song = Track & {
   created_at: string
 }
 
-export type Game = {
+export type GameType = 'connect_four' | 'gin_rummy' | 'monopoly_deal' | 'mastermind'
+
+export type Game<State = Record<string, unknown>> = {
   id: string
-  type: 'connect_four' | 'gin_rummy'
+  type: GameType
   status: 'waiting' | 'active' | 'finished'
   created_by: string
+  /** Null while a game is going means either of you can act. */
   current_turn: string | null
   winner_id: string | null
   version: number
-  updated_at: string
+  created_at: string
   /** Empty until somebody joins. */
-  public_state: Partial<ConnectFourState>
+  public_state: Partial<State & { players: [string, string]; gave_up: boolean }>
 }
+
+export type GameStats = {
+  type: GameType
+  player_id: string
+  played: number
+  draws: number
+  wins: number
+  streak: number
+  best_streak: number
+}
+
 export type ConnectFourState = {
   players: [string, string]
   /** 42 squares, top row first. 0 is empty, 1 and 2 are the players in order. */
   board: number[]
   moves: number[]
   line?: number[]
-  gave_up?: boolean
 }
+
+export type MastermindState = {
+  phase: 'setup' | 'play'
+  ready: string[]
+  guesses: { by: string; code: number[]; exact: number; near: number }[]
+  codes?: Record<string, number[]>
+}
+export type MastermindHand = { code: number[] }
+
+export type GinArrangement = { melds: number[][]; rest: number[]; laid_off: number[]; deadwood: number }
+export type GinState = {
+  scores: [number, number]
+  dealer: 0 | 1
+  phase: 'first' | 'draw' | 'discard' | 'over'
+  stock: number
+  top: number | null
+  took?: number
+  stock_only?: boolean
+  event?: { by: string; did: 'pass' | 'take' | 'draw' | 'discard'; card?: number }
+  result?:
+    | { kind: 'void' }
+    | {
+        kind: 'gin' | 'knock' | 'undercut'
+        by: string
+        winner: string
+        points: number
+        hands: Record<string, GinArrangement>
+      }
+}
+export type GinHand = { cards: number[]; drew?: number }
+
+export type Pile = { cards: string[]; buildings: string[] }
+export type DealPending = {
+  kind: 'rent' | 'debt' | 'birthday' | 'sly' | 'forced' | 'breaker'
+  card: string
+  from: string
+  to: string
+  refusals: number
+  amount?: number
+  color?: string
+  doubled?: number
+  take?: string
+  give?: string
+}
+export type DealLog = {
+  n: number
+  by: string
+  did: string
+  kind?: DealPending['kind']
+  card?: string
+  color?: string
+  count?: number
+  amount?: number
+  take?: string
+  give?: string
+}
+export type DealState = {
+  turn: string
+  plays: number
+  phase: 'play' | 'respond' | 'discard'
+  hands: Record<string, number>
+  deck: number
+  bank: Record<string, string[]>
+  props: Record<string, Record<string, Pile>>
+  pending?: DealPending
+  log: DealLog[]
+}
+export type DealHand = { cards: string[] }

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useCouple } from '../auth'
 import { RecordSleeve } from '../components/RecordSleeve'
 import { when } from '../lib/format'
-import { useConnectFour, useGameSummary } from '../lib/games'
+import { GAMES, useOpenGames, useSummarize } from '../lib/games'
 import { photoLinks, thumbPath } from '../lib/photos'
 import type { Note, Photo, Song } from '../lib/types'
 import { usePartnerHere, useTable } from '../live'
@@ -28,8 +28,10 @@ export function Home() {
     const path = thumbPath(latest.storage_path)
     return { ...latest, url: (await photoLinks([path]))[path] }
   })
-  const game = useConnectFour()
-  const summary = useGameSummary(game.data)
+  const summarize = useSummarize()
+  const games = useOpenGames().data?.map((game) => ({ game, ...summarize(game) }))
+  // A game waiting on the reader comes before one waiting on the other person.
+  const next = games?.find((g) => g.yourMove) ?? games?.[0]
 
   // The other person's pick is the surprise, so it gets the big spot.
   const theirs = songs.data?.find((s) => s.picker_id !== me.id)
@@ -91,11 +93,11 @@ export function Home() {
             <p>{photo.data === null ? 'No photos yet' : '\u00a0'}</p>
           )}
         </Link>
-        <Link to={game.data && game.data.status !== 'finished' ? '/games/connect-four' : '/games'} className="game-strip">
+        <Link to={next ? GAMES[next.game.type].path : '/games'} className="game-strip">
           <Discs />
           <div>
-            <h2>{game.data && game.data.status !== 'finished' ? 'Connect Four' : 'Games'}</h2>
-            <p>{game.data?.status === 'finished' ? `Last game: ${summary.text}` : summary.text}</p>
+            <h2>{next ? GAMES[next.game.type].name : 'Games'}</h2>
+            <p>{next ? next.text : games ? 'No game going right now' : '\u00a0'}</p>
           </div>
         </Link>
       </div>
