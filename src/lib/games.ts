@@ -9,6 +9,7 @@ export const GAMES: Record<GameType, { name: string; path: string }> = {
   gin_rummy: { name: 'Gin Rummy', path: '/games/gin-rummy' },
   monopoly_deal: { name: 'Monopoly Deal', path: '/games/monopoly-deal' },
   mastermind: { name: 'Mastermind', path: '/games/mastermind' },
+  eleven_one: { name: '11:01', path: '/games/11-01' },
 }
 export const GAME_TYPES = Object.keys(GAMES) as GameType[]
 
@@ -75,7 +76,8 @@ export function useGame<State, Hand = null>(type: GameType) {
     else latest.show(data)
     // These two mean this screen was behind. It has just caught up.
     if (error && !['out_of_date', 'not_your_turn'].includes(error.message)) {
-      setProblem(PROBLEMS[error.message] ?? 'That didn’t go through. Try again.')
+      const notReady = name === 'start_game' && error.message === 'not_allowed'
+      setProblem(notReady ? 'This game isn’t switched on yet.' : PROBLEMS[error.message] ?? 'That didn’t go through. Try again.')
     }
     setBusy(false)
     return !error

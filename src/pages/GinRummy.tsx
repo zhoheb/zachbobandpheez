@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useCouple } from '../auth'
 import { GameFrame } from '../components/GameFrame'
+import { Card, Fan } from '../components/PlayingCard'
 import { useGame } from '../lib/games'
-import { arrange, cardName, RANKS, rankOf, SUITS, suitOf } from '../lib/gin'
+import { arrange, cardName } from '../lib/gin'
 import type { GinArrangement, GinHand, GinState } from '../lib/types'
 
 export function GinRummy() {
@@ -144,16 +145,6 @@ function describe(event: NonNullable<GinState['event']>, me: string, them: strin
   }
 }
 
-function Card({ card }: { card: number }) {
-  const red = suitOf(card) === 1 || suitOf(card) === 2
-  return (
-    <span className={red ? 'card red' : 'card'} aria-hidden="true">
-      <b>{RANKS[rankOf(card)]}</b>
-      <span>{SUITS[suitOf(card)]}</span>
-    </span>
-  )
-}
-
 type ResultProps = { result: NonNullable<GinState['result']>; players: string[]; me: string; them: string }
 
 function Result({ result, players, me, them }: ResultProps) {
@@ -190,18 +181,5 @@ function Shown({ name, hand }: { name: string; hand: GinArrangement }) {
         {hand.rest.length > 0 && <Fan cards={hand.rest} label={`Deadwood: ${hand.deadwood}`} />}
       </div>
     </section>
-  )
-}
-
-function Fan({ cards, label }: { cards: number[]; label?: string }) {
-  return (
-    <figure className={label ? 'meld loose' : 'meld'}>
-      <span className="fan" role="img" aria-label={cards.map(cardName).join(', ')}>
-        {cards.map((card) => (
-          <Card key={card} card={card} />
-        ))}
-      </span>
-      {label && <figcaption>{label}</figcaption>}
-    </figure>
   )
 }

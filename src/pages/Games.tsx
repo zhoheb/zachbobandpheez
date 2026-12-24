@@ -28,6 +28,11 @@ const PICTURES: Record<GameType, ReactNode> = {
       ))}
     </div>
   ),
+  eleven_one: (
+    <div className="clock-face" aria-hidden="true">
+      11:01
+    </div>
+  ),
 }
 
 export function Games() {

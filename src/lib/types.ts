@@ -52,7 +52,7 @@ export type LoveScore = {
   this_week: number
 }
 
-export type GameType = 'connect_four' | 'gin_rummy' | 'monopoly_deal' | 'mastermind'
+export type GameType = 'connect_four' | 'gin_rummy' | 'monopoly_deal' | 'mastermind' | 'eleven_one'
 
 export type Game<State = Record<string, unknown>> = {
   id: string
@@ -115,6 +115,27 @@ export type GinState = {
       }
 }
 export type GinHand = { cards: number[]; drew?: number }
+
+export type ElevenState = {
+  phase: 'draw' | 'discard'
+  stock: number
+  top: number | null
+  took?: number
+  /** Turns left in which nobody can take from the discards. */
+  locked: number
+  event?:
+    | { by: string; did: 'draw' }
+    | { by: string; did: 'take' | 'discard'; card: number }
+    | { by: string; did: 'cambio'; give: number; take: number }
+  result?: Record<string, { cards: number[]; vault: number[] }>
+}
+export type ElevenHand = {
+  cards: number[]
+  vault: number[]
+  /** What you have seen in the other Vault, by position. */
+  known: (number | null)[]
+  drew?: number
+}
 
 export type Pile = { cards: string[]; buildings: string[] }
 export type DealPending = {

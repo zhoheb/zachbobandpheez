@@ -454,6 +454,25 @@ figure.meld.loose { padding-left: 0; }
 .hand-result h2 { margin-top: 1rem; }
 .hand-result + .button { margin-top: 0.5rem; }
 
+/* 11:01 */
+.clock-face {
+  display: grid; place-items: center; height: 96px; border-radius: 8px; background: var(--brown); color: var(--orange);
+  font: 400 1.9rem/1 var(--display); font-variant-numeric: tabular-nums;
+}
+.vaults { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; max-width: 30rem; margin-bottom: 1.25rem; }
+.vault { min-width: 0; padding: 0.8rem; background: var(--peach); border-radius: 14px; }
+.vault h2 { font-size: 1.125rem; overflow-wrap: anywhere; }
+.vault > div { display: flex; gap: 0.6rem; margin-top: 0.6rem; }
+.vault button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; border-radius: 6px; cursor: pointer; }
+.vault button:disabled { cursor: default; }
+.vault button:enabled .card { box-shadow: 0 0 0 2px var(--burnt); }
+.vault button[aria-pressed='true'] { translate: 0 -6px; }
+.vault button[aria-pressed='true'] .card { box-shadow: 0 0 0 4px var(--brown); }
+.locked { opacity: 0.45; }
+.rules h3 { margin: 1.25rem 0 0.4rem; font-size: 1.0625rem; }
+.rules ol { margin: 0 0 0.75rem; padding-left: 1.4rem; }
+.rules li { margin-bottom: 0.35rem; }
+
 /* Monopoly Deal */
 :root {
   --deal-brown: #7a4a2b; --deal-sky: #a9dcf2; --deal-pink: #ee8fc0; --deal-orange: #f79a3e; --deal-red: #c92a22;

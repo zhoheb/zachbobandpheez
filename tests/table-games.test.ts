@@ -1,4 +1,4 @@
-// Gin rummy, Monopoly Deal and Mastermind, played on two phones at once.
+// Gin rummy, Monopoly Deal, Mastermind and 11:01, played on two phones at once.
 import { afterAll, beforeAll, expect, test } from 'vitest'
 import type { Page } from 'playwright-core'
 import { admin } from './local'
@@ -183,6 +183,49 @@ test('monopoly deal', async () => {
   await tap(a, 'Give Sam the win')
   await status(b, 'Zach gave up. You win!')
 }, 60_000)
+
+test('11:01', async () => {
+  await begin('11:01')
+  await status(b, 'Your turn: draw, or call Cambio')
+  await status(a, 'Sam’s turn')
+  await b.screenshot({ path: `${shots}/eleven-start.png`, fullPage: true })
+  // Sam has a 9 and a 2 to use. Zach needs one more five, and the ace in Sam's Vault.
+  await arrange('eleven_one',
+    { cards: [4, 17, 41, 42, 43, 50], vault: [23, 33], known: [null, null] },
+    { cards: [8, 27, 6, 22, 37, 45], vault: [26, 46], known: [null, null] },
+    { stock: [48, 30, 49, 51, 12], discards: [47] }, { top: 47, stock: 5, locked: 0 })
+  await b.getByRole('button', { name: '9 of spades' }).waitFor()
+  await tap(b, /^Draw pile/)
+  await b.getByRole('button', { name: '9 of spades' }).click()
+  await tap(b, 'Discard, and see Zach’s Vault')
+  await b.getByRole('group', { name: 'Zach’s Vault' }).getByRole('button', { name: 'Jack of hearts, left' }).waitFor()
+  await a.getByText('Sam looked in your Vault.').waitFor()
+  await tap(a, /^Draw pile/)
+  await a.getByRole('button', { name: 'Queen of clubs' }).click()
+  await tap(a, 'Discard')
+  await tap(b, /^Draw pile/)
+  await b.getByRole('button', { name: '2 of diamonds' }).click()
+  await b.screenshot({ path: `${shots}/eleven-turn.png`, fullPage: true })
+  await tap(b, 'Discard, and lock the pile')
+  await a.getByText('Locked, 2 turns').waitFor()
+  expect(await a.getByRole('button', { name: 'Locked: the 2 of diamonds' }).isDisabled()).toBe(true)
+  await bothFit()
+
+  // Zach has two sets and a jack. Swapping for Sam's ace wins.
+  await tap(a, 'Call Cambio')
+  await a.getByRole('group', { name: 'Your Vault' }).getByRole('button').last().click()
+  await a.getByRole('group', { name: 'Sam’s Vault' }).getByRole('button').first().click()
+  await a.screenshot({ path: `${shots}/eleven-cambio.png`, fullPage: true })
+  await tap(a, 'Swap them and end my turn')
+  await status(a, 'You won!')
+  await status(b, 'Zach won')
+  await b.getByText('How to play').click()
+  await b.getByText('Assumptions, where the written rules leave it open').waitFor()
+  await b.screenshot({ path: `${shots}/eleven-over.png`, fullPage: true })
+  await bothFit()
+  await tap(b, 'Rematch')
+  await status(a, 'Your turn')
+}, 45_000)
 
 test('win stats show on the games page', async () => {
   await Promise.all([a, b].map((p) => goTo(p, 'Games')))

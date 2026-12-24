@@ -54,7 +54,7 @@ describe('any game', () => {
     }
   })
 
-  test.each(['gin_rummy', 'monopoly_deal'])('%s: hidden cards never reach the other browser', async (type) => {
+  test.each(['gin_rummy', 'monopoly_deal', 'eleven_one'])('%s: hidden cards never reach the other browser', async (type) => {
     await start(type)
     for (const p of [zach, sam]) {
       const [mine, games, hands, secret] = await Promise.all([
@@ -81,7 +81,7 @@ describe('any game', () => {
   })
 
   test('nonsense moves are refused and change nothing', async () => {
-    for (const type of ['gin_rummy', 'monopoly_deal', 'mastermind']) {
+    for (const type of ['gin_rummy', 'monopoly_deal', 'mastermind', 'eleven_one']) {
       const t = await start(type)
       for (const action of [null, {}, [], { do: 'win' }, { do: 'discard' }, { do: 'discard', card: 99, cards: [] }, { do: 'bank' },
         { do: 'bank', card: 'm-10-9' }, { do: 'move', card: 'w-any-1', color: 'red' }, { do: 'pay', cards: [] }, { do: 'next' },
